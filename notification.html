@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NullNext Notifications</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap');
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            font-family: 'Outfit', sans-serif; 
+        }
+        
+        html, body { 
+            background: transparent !important; 
+            background-color: rgba(0,0,0,0) !important; 
+            overflow: hidden; 
+            color: #fff; 
+            user-select: none; 
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        #notification-container {
+            position: absolute; 
+            top: 50%; /* Middle of the screen */
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex; 
+            flex-direction: column; 
+            gap: 15px;
+            align-items: center; /* Center notifications horizontally */
+            pointer-events: none; /* Let clicks pass through */
+        }
+
+        .notification {
+            background: rgba(15, 15, 18, 0.95); 
+            border: 1px solid rgba(255, 42, 85, 0.3);
+            border-left: 5px solid #ff2a55;
+            padding: 18px 25px; 
+            border-radius: 8px; 
+            box-shadow: 0 10px 30px rgba(255, 42, 85, 0.15), inset 0 0 15px rgba(255, 42, 85, 0.05);
+            min-width: 300px;
+            max-width: 500px;
+            text-align: center;
+            backdrop-filter: blur(12px);
+            animation: dropIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, fadeOut 0.5s ease 3.5s forwards;
+        }
+
+        .notif-title { 
+            font-weight: 800; 
+            font-size: 16px; 
+            color: #ff2a55; 
+            margin-bottom: 6px; 
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .notif-msg { 
+            font-size: 14px; 
+            color: #e0e0e0; 
+            font-weight: 400;
+        }
+        
+        @keyframes dropIn { 
+            0% { transform: translateY(-50px) scale(0.9); opacity: 0; } 
+            100% { transform: translateY(0) scale(1); opacity: 1; } 
+        }
+
+        @keyframes fadeOut {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(30px) scale(0.9); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div id="notification-container"></div>
+
+    <script>
+        const notifContainer = document.getElementById('notification-container');
+
+        function showNotification(title, msg) {
+            const el = document.createElement('div');
+            el.className = 'notification';
+            el.innerHTML = `<div class="notif-title">${title}</div><div class="notif-msg">${msg}</div>`;
+            
+            // Add to the top of the list so new ones push older ones down
+            notifContainer.prepend(el);
+            
+            // Remove from DOM after the fadeOut animation finishes (4 seconds total)
+            setTimeout(() => { 
+                if (el.parentNode) {
+                    el.parentNode.removeChild(el); 
+                }
+            }, 4000);
+        }
+
+        window.addEventListener('message', (event) => {
+            const data = event.data;
+            if (!data) return;
+
+            let payload = data;
+            if (typeof data === 'string') {
+                try { payload = JSON.parse(data); } catch(e) {}
+            }
+
+            if (payload.action === 'showNotification') {
+                showNotification(payload.title || 'NULLNEXT', payload.message || '');
+            }
+        });
+    </script>
+</body>
+</html>
